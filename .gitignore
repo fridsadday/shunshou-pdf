@@ -1,7 +1,8 @@
-﻿__pycache__/
-*.pyc.pytest_cache/
-screenshots/
-*.pdf
-*.docx
-*.txt
-`n_web.*`n_demo_*
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# 演示和临时产物（screenshots 要进仓库，README 里要引用）
+_web.*
+_demo_*
+*.zip
