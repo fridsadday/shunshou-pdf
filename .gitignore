@@ -6,3 +6,6 @@ __pycache__/
 _web.*
 _demo_*
 *.zip
+
+video/_*.png
+video/_*.webm
