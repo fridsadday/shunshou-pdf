@@ -1,17 +1,21 @@
 # 顺手 PDF
 
-一个把日常 PDF 杂活一件件做完的小工具：**本地处理、不上传、不登录、双击就开**。
+把日常 PDF 杂活一件件做完的小工具。**本地处理、不上传、不登录、点一下就完。**
 
 做它的起因很简单：市面上的 PDF 工具要开会员、要注册、要上传到别人服务器、还要装 Docker。
-这些活其实就十来种，每一种都是「选中文件 → 点一下 → 拿结果」。
+这些活其实就十来种，每种都是「选文件 → 点一下 → 拿结果」。
 
-## 怎么用
+## 三个入口，同一套功能
 
-1. 双击 `启动顺手PDF.bat`（或 `python main.py`）。
-2. 左边点一个工具，选文件，点「开始处理」。
-3. 结果会自动生成在原文件**旁边**，文件名带后缀（如 `合同_水印.pdf`），**不会覆盖原文件**。
+| 入口 | 怎么开 | 适合 |
+|---|---|---|
+| **网页端** | `python -m app.web` → 打开 http://127.0.0.1:8000 | 录视频、拖拽、手机访问 |
+| **桌面窗口** | 双击 `启动顺手PDF.bat` | 日常自己用，双击就开 |
+| **命令行 / Skill** | `python -m app.cli <工具> <文件>` | 批量、脚本、AI 调用 |
 
-## 里面的 14 个工具
+三端读同一份工具清单（`app/tools.py`），所以不会「网页有、窗口没有」。
+
+## 14 个工具
 
 | 工具 | 做什么 |
 |---|---|
@@ -33,20 +37,49 @@
 ## 和别的 PDF 工具不一样的三处
 
 1. **不登录、不联网**：打开就在本机跑，文件不出电脑。
-2. **一键出结果，不问你「另存到哪」**：默认就放在原文件旁边，名字带后缀，重名自动加 `_2`。
-3. **中文界面 + 中文水印**：水印直接写中文（用的是内置中文字体，不依赖装字体）。
+2. **一键出结果，不问你「另存到哪」**：默认放在原文件旁边，名字带后缀，重名自动加 `_2`，**绝不覆盖原文件**。
+3. **中文界面 + 中文水印**：水印直接写中文，用内置中文字体，不依赖另装字体。
+
+## 怎么用
+
+### 网页端
+
+```bash
+python -m app.web              # 只监听本机，别人访问不到
+python -m app.web --host 0.0.0.0   # 想用手机连（注意同一局域网才通）
+```
+
+左边点工具 → 拖文件进去（或点一下选）→ 点「开始处理」→ 点「下载结果」。
+结果多了会打成一个 zip。
+
+### 桌面窗口
+
+双击 `启动顺手PDF.bat`（自动用 pythonw，不弹黑框）。
+
+### 命令行
+
+```bash
+python -m app.cli list
+python -m app.cli watermark 合同.pdf --text "内部资料 请勿外传" --size 52
+python -m app.cli compress 合同.pdf --level "均衡（推荐）"
+python -m app.cli merge a.pdf b.pdf c.pdf
+```
+
+### Skill（给 AI 用）
+
+`skill/SKILL.md` + `skill/scripts/pdf.py`。把 `skill/` 整个放进 agent 的 skills 目录即可；
+或直接跑 `python skill/scripts/pdf.py list` 看全部命令。
 
 ## 依赖
 
-需要 Python 3.10+（本机是 3.11），装三个库：
-
 ```
-pip install PyMuPDF python-docx
+pip install PyMuPDF python-docx flask
 ```
 
 - `PyMuPDF`：读写 PDF（页面操作、图片重压、加密、渲染）
 - `python-docx`：导出 Word
-- `tkinter`：界面，Python 自带
+- `Flask`：网页端
+- `tkinter`：桌面窗口，Python 自带
 
 ## 跑测试
 
@@ -54,16 +87,22 @@ pip install PyMuPDF python-docx
 python -m pytest tests -q
 ```
 
-覆盖三块：引擎功能（26 条）、界面接线（11 条）、窗口冒烟（3 条）。
+54 条：引擎功能 26 + 工具接线 15 + 窗口冒烟 3 + 网页端 10。
 
 ## 目录结构
 
 ```
-main.py              入口（双击 bat 调它）
-启动顺手PDF.bat       双击启动
-app/config.py        界面外观 + 各工具默认值（所有数字都在这一处）
-app/ui.py            窗口 + 各工具页（只管收参数、显示结果）
-app/core/pdf_engine.py   真正的处理逻辑（不依赖界面，可单独测试）
-tests/               自动化测试
-tools/               临时验证脚本
+main.py                桌面窗口入口（双击 bat 调它）
+启动顺手PDF.bat          双击启动
+app/config.py          界面外观 + 各工具默认值（所有数字都在这一处）
+app/tools.py           工具清单 + 动作（网页/窗口/命令行三端共用）
+app/ui.py              桌面窗口（只管收参数、显示结果）
+app/web.py             网页端（Flask）
+app/web_page.html      网页端页面（单页，无外部依赖）
+app/cli.py             命令行
+app/core/pdf_engine.py 真正的处理逻辑（不依赖界面，可单独测试）
+skill/SKILL.md         给 AI 的技能说明书
+skill/scripts/pdf.py   skill 的入口脚本
+tests/                 自动化测试
+screenshots/           界面截图
 ```

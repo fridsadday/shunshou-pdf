@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__APP_NAME__</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --panel:#fff; --text:#1f2328; --muted:#6b7280;
+    --accent:#2563eb; --border:#dfe3e8; --ok:#0f7b0f; --err:#b42318;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--text);
+    font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+    font-size:14px;line-height:1.6;
+  }
+  header{
+    display:flex;align-items:baseline;gap:12px;
+    padding:18px 24px 10px;
+  }
+  header h1{font-size:22px;margin:0}
+  header .tag{color:var(--muted);font-size:12px}
+  header .ver{margin-left:auto;color:var(--muted);font-size:12px}
+  main{display:flex;gap:20px;padding:0 24px 24px;align-items:flex-start}
+  nav{width:190px;flex:0 0 190px}
+  nav .navtitle{color:var(--muted);font-size:12px;margin:0 0 6px 4px}
+  nav button{
+    display:block;width:100%;text-align:left;border:1px solid var(--border);
+    background:var(--panel);color:var(--text);border-radius:8px;
+    padding:8px 10px;margin-bottom:4px;font-size:13px;cursor:pointer;
+    font-family:inherit;
+  }
+  nav button:hover{border-color:#c7ccd3}
+  nav button.on{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:600}
+  section.work{
+    flex:1;min-width:0;background:var(--panel);border:1px solid var(--border);
+    border-radius:12px;padding:20px 22px;
+  }
+  .work h2{margin:0 0 4px;font-size:18px}
+  .work .desc{color:var(--muted);font-size:13px;margin:0 0 14px}
+  .drop{
+    border:2px dashed var(--border);border-radius:10px;padding:26px;
+    text-align:center;color:var(--muted);cursor:pointer;user-select:none;
+    background:#fafbfc;
+  }
+  .drop.hover{border-color:var(--accent);background:#eef5ff;color:var(--accent)}
+  .drop strong{display:block;color:var(--text);font-size:14px;margin-bottom:4px}
+  .files{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+  .chip{
+    background:#eef2f7;border:1px solid var(--border);border-radius:999px;
+    padding:2px 10px;font-size:12px;max-width:260px;overflow:hidden;
+    text-overflow:ellipsis;white-space:nowrap;
+  }
+  .params{display:grid;grid-template-columns:90px 1fr;gap:8px 12px;margin-top:16px}
+  .params label{color:var(--text);font-size:13px;padding-top:5px}
+  .params input,.params select{
+    width:100%;max-width:320px;padding:6px 8px;border:1px solid var(--border);
+    border-radius:6px;font-size:13px;font-family:inherit;background:#fff;
+  }
+  .params .hint{grid-column:2;color:var(--muted);font-size:12px;margin-top:-4px}
+  .run{
+    margin-top:16px;display:flex;gap:10px;align-items:center;
+  }
+  .run button.go{
+    background:var(--accent);color:#fff;border:0;border-radius:8px;
+    padding:9px 22px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;
+  }
+  .run button.go:disabled{opacity:.5;cursor:default}
+  .log{
+    margin-top:14px;background:#fbfcfd;border:1px solid var(--border);
+    border-radius:8px;padding:10px 12px;min-height:70px;font-size:13px;
+    white-space:pre-wrap;
+  }
+  .log .ok{color:var(--ok)}
+  .log .err{color:var(--err)}
+  .result{display:none;margin-top:14px;border-top:1px solid var(--border);padding-top:12px}
+  .result h3{margin:0 0 8px;font-size:14px}
+  .fileline{
+    display:flex;justify-content:space-between;gap:12px;padding:4px 0;
+    font-size:13px;border-bottom:1px dashed #eef0f3;
+  }
+  .fileline .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .fileline .s{color:var(--muted);flex:0 0 auto}
+  a.dl{
+    display:inline-block;margin-top:10px;background:var(--ok);color:#fff;
+    text-decoration:none;border-radius:8px;padding:8px 18px;font-size:13px;font-weight:600;
+  }
+  .foot{color:var(--muted);font-size:12px;margin-top:16px}
+  @media (max-width:800px){
+    main{flex-direction:column;padding:0 14px 16px}
+    nav{width:100%;flex:none;display:flex;flex-wrap:wrap;gap:4px}
+    nav .navtitle{width:100%}
+    nav button{width:auto;flex:1 1 30%;text-align:center;margin:0}
+    .params{grid-template-columns:1fr}
+    .params .hint{grid-column:1}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>__APP_NAME__</h1>
+  <span class="tag">__TAGLINE__</span>
+  <span class="ver">v__VERSION__</span>
+</header>
+
+<main>
+  <nav>
+    <p class="navtitle">工具</p>
+    <div id="navList"></div>
+  </nav>
+
+  <section class="work">
+    <h2 id="tTitle"></h2>
+    <p class="desc" id="tDesc"></p>
+
+    <div class="drop" id="drop">
+      <strong id="dropTitle">点这里选文件，或把文件拖进来</strong>
+      <span id="dropHint">文件只在本机浏览器里传，不经过外网</span>
+    </div>
+    <input type="file" id="fileInput" hidden>
+    <div class="files" id="fileChips"></div>
+
+    <div class="params" id="params"></div>
+
+    <div class="run">
+      <button class="go" id="runBtn">开始处理</button>
+      <span id="runState" style="color:var(--muted);font-size:12px"></span>
+    </div>
+
+    <div class="log" id="log">准备好了。</div>
+
+    <div class="result" id="result">
+      <h3>处理结果</h3>
+      <div id="resultList"></div>
+      <a class="dl" id="dlLink" href="#" target="_blank">下载结果</a>
+    </div>
+
+    <p class="foot">结果在你自己的电脑上生成；下载后请检查一下。</p>
+  </section>
+</main>
+
+<script>
+// 工具清单由后端注入（和桌面窗口同一份），前端只负责画
+const TOOLS = __TOOLS_JSON__;
+let curTool = TOOLS[0];
+let picked = [];          // 当前选中的文件（File 对象）
+
+const $ = s => document.querySelector(s);
+const navList = $('#navList'), paramsEl = $('#params'), drop = $('#drop');
+const fileInput = $('#fileInput'), fileChips = $('#fileChips'), logEl = $('#log');
+
+// ---------- 画导航 ----------
+TOOLS.forEach(t => {
+  const b = document.createElement('button');
+  b.textContent = t.title;
+  b.dataset.key = t.key;
+  b.onclick = () => selectTool(t.key);
+  navList.appendChild(b);
+});
+
+function selectTool(key){
+  curTool = TOOLS.find(t => t.key === key) || TOOLS[0];
+  document.querySelectorAll('nav button').forEach(b => {
+    b.classList.toggle('on', b.dataset.key === curTool.key);
+  });
+  $('#tTitle').textContent = curTool.title;
+  $('#tDesc').textContent = curTool.desc;
+  $('#dropTitle').textContent = curTool.multi
+      ? '点这里选文件（可以多选），或把文件拖进来'
+      : '点这里选一个文件，或把文件拖进来';
+  drop.insertAdjacentElement('afterend', fileInput);
+  fileInput.multiple = !!curTool.multi;
+  fileInput.accept = curTool.accept;
+
+  // 参数表单按工具定义重建
+  paramsEl.innerHTML = '';
+  (curTool.fields || []).forEach(f => {
+    const lb = document.createElement('label');
+    lb.textContent = f.label;
+    paramsEl.appendChild(lb);
+
+    let el;
+    if (f.kind === 'combo'){
+      el = document.createElement('select');
+      (f.options || []).forEach(o => {
+        const op = document.createElement('option');
+        op.value = o; op.textContent = o;
+        if (String(o) === String(f.default)) op.selected = true;
+        el.appendChild(op);
+      });
+    } else {
+      el = document.createElement('input');
+      el.type = f.kind === 'password' ? 'password' : 'text';
+      el.value = f.default || '';
+    }
+    el.id = 'f_' + f.key;
+    el.dataset.key = f.key;
+    paramsEl.appendChild(el);
+
+    if (f.hint){
+      const h = document.createElement('div');
+      h.className = 'hint';
+      h.textContent = f.hint;
+      paramsEl.appendChild(h);
+    }
+  });
+
+  // 换工具时清掉上一次的文件和结果，避免「以为还在处理上一个」
+  picked = [];
+  renderChips();
+  $('#result').style.display = 'none';
+  logEl.textContent = '准备好了。';
+  $('#runState').textContent = '';
+}
+
+// ---------- 选文件 / 拖文件 ----------
+drop.onclick = () => fileInput.click();
+fileInput.onchange = () => { picked = Array.from(fileInput.files); renderChips(); };
+drop.ondragover = e => { e.preventDefault(); drop.classList.add('hover'); };
+drop.ondragleave = () => drop.classList.remove('hover');
+drop.ondrop = e => {
+  e.preventDefault(); drop.classList.remove('hover');
+  // 拖进来的文件没有路径，直接用 File 对象
+  picked = Array.from(e.dataTransfer.files);
+  renderChips();
+};
+
+function renderChips(){
+  fileChips.innerHTML = '';
+  picked.forEach((f, i) => {
+    const c = document.createElement('span');
+    c.className = 'chip';
+    c.textContent = f.name;
+    c.title = f.name;
+    c.onclick = () => { picked.splice(i, 1); renderChips(); };  // 点一下去掉
+    fileChips.appendChild(c);
+  });
+}
+
+// ---------- 提交 ----------
+$('#runBtn').onclick = async () => {
+  if (!picked.length){ log('先选一个文件', 'err'); return; }
+  const btn = $('#runBtn');
+  btn.disabled = true;
+  $('#runState').textContent = '处理中…';
+  log('开始处理…');
+  $('#result').style.display = 'none';
+
+  const fd = new FormData();
+  fd.append('tool', curTool.key);
+  picked.forEach(f => fd.append('files', f, f.name));
+  // 参数：按字段逐个取，空值也传（后端会补默认）
+  (curTool.fields || []).forEach(f => {
+    const el = document.getElementById('f_' + f.key);
+    if (el) fd.append(f.key, el.value);
+  });
+
+  try {
+    const r = await fetch('/api/run', { method: 'POST', body: fd });
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error || '处理失败');
+    showResult(j);
+  } catch (err) {
+    log('没做成：' + err.message, 'err');
+  } finally {
+    btn.disabled = false;
+    $('#runState').textContent = '';
+  }
+};
+
+function showResult(j){
+  log('完成，共 ' + j.results.length + ' 个文件。', 'ok');
+  const box = $('#result');
+  const list = $('#resultList');
+  list.innerHTML = '';
+  j.results.forEach(f => {
+    const d = document.createElement('div');
+    d.className = 'fileline';
+    d.innerHTML = '<span class="n"></span><span class="s"></span>';
+    d.querySelector('.n').textContent = f.name;
+    d.querySelector('.s').textContent = f.size_text || '';
+    list.appendChild(d);
+  });
+  $('#dlLink').href = j.download;
+  $('#dlLink').textContent = j.results.length === 1 ? '下载结果' : '打包下载（zip）';
+  box.style.display = 'block';
+}
+
+function log(msg, cls){
+  logEl.textContent = msg;
+  logEl.className = 'log' + (cls ? ' ' + cls : '');
+}
+
+selectTool(TOOLS[0].key);
+</script>
+</body>
+</html>
